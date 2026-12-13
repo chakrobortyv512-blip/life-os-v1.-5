@@ -1,0 +1,12 @@
+{
+  "name": "LifeOS - Personal Command Center",
+  "short_name": "LifeOS",
+  "description": "Your personal life management system",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1320",
+  "theme_color": "#101827",
+  "orientation": "portrait",
+  "icons": []
+}
