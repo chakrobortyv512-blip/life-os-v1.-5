@@ -1,12 +1,23 @@
 {
   "name": "LifeOS - Personal Command Center",
   "short_name": "LifeOS",
-  "description": "Your personal life management system",
+  "description": "Your personal life management dashboard",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d1320",
-  "theme_color": "#101827",
   "orientation": "portrait",
-  "icons": []
+  "background_color": "#090b18",
+  "theme_color": "#090b18",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
