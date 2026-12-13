@@ -1,38 +1,53 @@
-const CACHE_NAME = 'lifeos-v1';
+const CACHE = "lifeos-cache-v1";
 
-const FILES_TO_CACHE = [
-  './',
-  './index.html',
-  './manifest.json'
+const CORE = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
-self.addEventListener('install', event => {
+self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(FILES_TO_CACHE);
-    })
+    caches.open(CACHE).then(cache => cache.addAll(CORE))
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key !== CACHE_NAME)
-            .map(key => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+    );
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") return;
 
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
-    })
-  );
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(event.request);
+
+      if (response && response.ok &&
+          new URL(event.request.url).origin === self.location.origin) {
+        const cache = await caches.open(CACHE);
+        cache.put(event.request, response.clone());
+      }
+
+      return response;
+    } catch (error) {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+
+      if (event.request.mode === "navigate") {
+        return caches.match("./index.html");
+      }
+
+      throw error;
+    }
+  })());
 });
